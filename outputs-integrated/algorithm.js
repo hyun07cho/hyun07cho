@@ -36,7 +36,7 @@
       var v = parseIntField(j.value, LIMITS.minValue, null, tag + ' 가치');
       if (t.error) errors.push({ scope: 'job', index: i, field: 'time', message: t.error });
       if (v.error) errors.push({ scope: 'job', index: i, field: 'value', message: v.error });
-      var job = { name: name, time: t.value, value: v.value, index: i };
+      var job = { name: name, desc: String(j.desc || '').trim(), time: t.value, value: v.value, index: i };
       if (j.status) job.status = j.status;
       jobs.push(job);
     });
