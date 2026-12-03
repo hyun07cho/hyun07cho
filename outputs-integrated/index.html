@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiPack · AI 데이터센터 GPU 작업 배분 시뮬레이터</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>AI 데이터센터 GPU 작업 배분 시뮬레이터</h1>
+    <p class="sub">OptiPack · 한 대의 GPU, 정해진 시간, 어떤 작업을 먼저 실행할까? (0/1 배낭 · 동적계획법)</p>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-basic" class="tab active" data-tab="basic" aria-selected="true">기본 모드</button>
+    <button role="tab" id="tab-op" class="tab" data-tab="op" aria-selected="false">운영자 모드</button>
+  </nav>
+</header>
+
+<main>
+<section id="panel-basic">
+  <div class="card">
+    <h2>1. 입력 <span class="hint">작업 1~10개 · 가용 시간 0~30 · 작업 시간 1~30 · 가치 0 이상 (정수만)</span></h2>
+    <div class="row">
+      <label class="field">전체 가용 시간(시간)
+        <input id="cap" type="text" inputmode="numeric" autocomplete="off" aria-label="전체 가용 시간">
+      </label>
+      <div class="presets" id="presets"></div>
+    </div>
+    <table class="jobs" id="jobs-table">
+      <thead><tr><th>선택</th><th>작업명</th><th>시간</th><th>가치(점)</th><th>가치÷시간</th><th></th></tr></thead>
+      <tbody id="jobs-body"></tbody>
+    </table>
+    <div class="row"><button id="add-job" class="btn">+ 작업 추가</button><span id="job-count" class="hint"></span></div>
+    <ul id="errors" class="errors" role="alert"></ul>
+  </div>
+
+  <div class="card">
+    <h2>2. 직접 선택 <span class="hint">체크하면 바로 계산됩니다</span></h2>
+    <div id="live" class="live"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. 결과 비교 <span class="hint">같은 입력으로 세 결과를 나란히 봅니다</span></h2>
+    <div class="row"><button id="run-greedy" class="btn">탐욕법 실행</button><span class="hint">탐욕법을 눌러도 내 선택은 바뀌지 않습니다.</span></div>
+    <div class="compare" id="compare"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. DP 시각화 <span class="hint">표를 한 칸씩 채워 최적해를 찾아갑니다</span></h2>
+    <div class="row">
+      <button id="dp-next" class="btn primary">다음 단계</button>
+      <button id="dp-run" class="btn">실행(끝까지)</button>
+      <button id="dp-reset" class="btn">초기화</button>
+      <span id="dp-progress" class="hint"></span>
+    </div>
+    <div class="legend"><span class="sw cur"></span>현재 칸 <span class="sw ref1"></span>안 넣을 때 참조(위 칸) <span class="sw ref2"></span>넣을 때 참조(이전 행) <span class="sw path"></span>역추적 경로</div>
+    <div id="dp-explain" class="explain"></div>
+    <div class="tablewrap"><table id="dp-table" class="dp"></table></div>
+    <div id="dp-final"></div>
+  </div>
+</section>
+
+<section id="panel-op" hidden>
+  <div class="card">
+    <h2>야간 배치 작업 큐 <span class="badge">한 대의 GPU를 가정한 운영 의사결정 시뮬레이터</span></h2>
+    <p class="note">가상 예제입니다. 실제 서버에 접속하거나 작업을 실행하지 않습니다. 필수 작업의 시간을 먼저 확보한 뒤, 남은 시간에서 기본 모드와 같은 DP 엔진으로 자유 작업을 최적화합니다.</p>
+    <div class="row">
+      <label class="field">야간 가용 시간(시간)<input id="op-cap" type="text" inputmode="numeric" autocomplete="off" aria-label="야간 가용 시간"></label>
+      <button id="op-demo-ok" class="btn">기본 예제로 되돌리기</button>
+      <button id="op-demo-over" class="btn">필수 초과 시나리오</button>
+    </div>
+    <table class="jobs"><thead><tr><th>작업명</th><th>시간</th><th>가치(점)</th><th>지정</th></tr></thead><tbody id="op-body"></tbody></table>
+    <ul id="op-errors" class="errors" role="alert"></ul>
+    <div class="row"><button id="op-run" class="btn primary">계획 계산</button></div>
+    <div id="op-result"></div>
+    <div class="limits"><h3>모델의 한계</h3><ul>
+      <li>GPU는 한 대로 가정합니다. 여러 GPU·노드 배치는 다루지 않습니다.</li>
+      <li>GPU 메모리, CPU, 네트워크 같은 자원 제약은 반영하지 않습니다.</li>
+      <li>마감 일정·우선순위 의존 관계·선후 관계는 반영하지 않습니다.</li>
+      <li>작업 시간은 고정값이며 실제 실행 시간의 변동은 고려하지 않습니다. 점수도 가상 데이터입니다.</li>
+    </ul></div>
+  </div>
+</section>
+</main>
+<footer>가상 데이터 기반 교육용 시뮬레이터 · 서버/로그인/외부 CDN 없이 이 파일만으로 동작합니다.</footer>
+<script src="algorithm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
